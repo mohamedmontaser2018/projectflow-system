@@ -78,6 +78,10 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          # Pinned to the exact version this app was developed and tested against
+          # (rather than a floating channel) so CI can't drift out of sync with the
+          # local Flutter SDK and flag newly-deprecated APIs that don't exist yet locally.
+          flutter-version: 3.31.0-0.1.pre
           channel: beta
 
       - name: Install dependencies
