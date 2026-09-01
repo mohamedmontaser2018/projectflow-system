@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: projectflow-postgres
+    environment:
+      POSTGRES_DB: projectflow
+      POSTGRES_USER: projectflow
+      POSTGRES_PASSWORD: projectflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - projectflow-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectflow -d projectflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: projectflow-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/projectflow
+      SPRING_DATASOURCE_USERNAME: projectflow
+      SPRING_DATASOURCE_PASSWORD: projectflow
+    ports:
+      - "8087:8087"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: projectflow-frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8087
+    ports:
+      - "3000:3000"
+
+volumes:
+  projectflow-pgdata:
